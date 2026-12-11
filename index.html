@@ -2270,6 +2270,7 @@ td {
               <th>Email</th>
               <th style="min-width:240px;">Location Mentor(s)</th>
               <th style="min-width:240px;">Domain Mentor(s)</th>
+              <th id="mmActionsTh" style="display:none;width:90px;">Actions</th>
             </tr>
           </thead>
           <tbody id="mmBody">
@@ -7341,6 +7342,10 @@ function renderMentorMatrix(rows) {
     .sort((a, b) => (a.fullName||a.email||'').localeCompare(b.fullName||b.email||''))
     .map(u => `<option value="${u.id}">${esc(u.fullName||u.email)}</option>`).join('');
 
+  const isCC = (currentUser?.roles || []).includes('CENTRAL_COMMITTEE_USER');
+  const actTh = document.getElementById('mmActionsTh');
+  if (actTh) actTh.style.display = isCC ? '' : 'none';
+
   tbody.innerHTML = rows.map((s, i) => {
     const locTags = (s.locMentors||[]).map(m =>
       `<span class="mm-tag">${esc(m.fullName)}
@@ -7376,6 +7381,7 @@ function renderMentorMatrix(rows) {
           </div>
         </div>
       </td>
+      ${isCC ? `<td><button class="btn-view" onclick="mmEditStudent(${s.id})">✏ Edit</button></td>` : ''}
     </tr>`;
   }).join('');
 }
@@ -7413,6 +7419,61 @@ async function refreshMmRow(studentUserId) {
   const q   = document.getElementById('mmSearch')?.value?.toLowerCase() || '';
   renderMentorMatrix(q ? _mmData.filter(s =>
     s.fullName.toLowerCase().includes(q) || s.email.toLowerCase().includes(q)) : _mmData);
+}
+
+// ── CC: edit a student's account details (name / mobile) from the student listing ──
+function mmEditStudent(userId) {
+  const st = _mmData.find(x => x.id === userId);
+  if (!st) return;
+  const inputStyle = 'width:100%;padding:9px 11px;background:var(--surface2);border:1.5px solid var(--border-light);border-radius:8px;color:var(--text);font-size:14px;font-family:inherit;box-sizing:border-box;';
+  const ov = document.createElement('div');
+  ov.id = 'mmEditOverlay';
+  ov.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:9999;display:flex;align-items:center;justify-content:center;padding:16px;';
+  ov.innerHTML = `
+    <div style="background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:24px;width:100%;max-width:420px;">
+      <div style="font-size:16px;font-weight:600;margin-bottom:16px;">Edit Student</div>
+      <label style="display:block;margin-bottom:14px;">
+        <span style="display:block;font-size:12px;color:var(--text-muted);margin-bottom:5px;">Full Name *</span>
+        <input id="mmEdName" type="text" value="${esc(st.fullName)}" style="${inputStyle}"></label>
+      <label style="display:block;margin-bottom:14px;">
+        <span style="display:block;font-size:12px;color:var(--text-muted);margin-bottom:5px;">Mobile</span>
+        <input id="mmEdMobile" type="tel" value="${esc(st.mobile || '')}" style="${inputStyle}"></label>
+      <div style="font-size:12px;color:var(--text-muted);margin-bottom:16px;">
+        Email (<b>${esc(st.email)}</b>) is the login ID and can't be changed here. If the student also has an application, its name and mobile are updated too.
+      </div>
+      <div style="display:flex;gap:10px;justify-content:flex-end;">
+        <button class="btn-save" style="padding:8px 18px;" onclick="mmEditClose()">Cancel</button>
+        <button class="btn-view" id="mmEdSave" onclick="mmEditSave(${userId})">Save Changes</button>
+      </div>
+    </div>`;
+  document.body.appendChild(ov);
+  document.getElementById('mmEdName').focus();
+}
+
+function mmEditClose() {
+  const ov = document.getElementById('mmEditOverlay');
+  if (ov) ov.remove();
+}
+
+async function mmEditSave(userId) {
+  const fullName = document.getElementById('mmEdName').value.trim();
+  const mobile   = document.getElementById('mmEdMobile').value.trim();
+  if (!fullName) { showToast('Full name is required', 'error'); return; }
+  const btn = document.getElementById('mmEdSave');
+  btn.disabled = true; btn.textContent = 'Saving…';
+  try {
+    const res = await apiFetchChecked(`${API}/management/students/${userId}/details`,
+      { method: 'PUT', body: JSON.stringify({ fullName, mobile }) });
+    const u = await res.json();
+    const st = _mmData.find(x => x.id === userId);
+    if (st) { st.fullName = u.fullName; st.mobile = u.mobile; }
+    mmEditClose();
+    filterMentorMatrix();
+    showToast('Student details updated');
+  } catch (err) {
+    showToast('Could not save: ' + err.message, 'error');
+    btn.disabled = false; btn.textContent = 'Save Changes';
+  }
 }
 
 function filterMentorMatrix() {

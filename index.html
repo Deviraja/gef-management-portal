@@ -1614,6 +1614,42 @@ td {
         </div>
       </div>
 
+      <!-- ── MENTOR DASHBOARD (shown only for mentor-only users) ─────────────── -->
+      <div id="mentorDashboard" style="display:none;">
+        <!-- Summary cards -->
+        <div class="dash-grid" id="md-summaryGrid" style="margin-bottom:28px;">
+          <div class="dash-card" style="--dc:#4a8fe8;">
+            <div class="dash-icon">🎓</div>
+            <div class="dash-val" id="md-totalStudents">—</div>
+            <div class="dash-label">My Students</div>
+          </div>
+          <div class="dash-card" style="--dc:#e85252;" id="md-mteCard" onclick="switchView('mentoring')">
+            <div class="dash-icon">📝</div>
+            <div class="dash-val" id="md-pendingMte">—</div>
+            <div class="dash-label">MTEs Awaiting My Review</div>
+          </div>
+          <div class="dash-card" style="--dc:#e8c84a;" id="md-appraisalCard" onclick="switchView('appraisals')">
+            <div class="dash-icon">📊</div>
+            <div class="dash-val" id="md-pendingAppraisal">—</div>
+            <div class="dash-label">Appraisals Pending</div>
+          </div>
+          <div class="dash-card" style="--dc:#1abc9c;">
+            <div class="dash-icon">📋</div>
+            <div class="dash-val" id="md-totalMtes">—</div>
+            <div class="dash-label">Total MTEs Submitted</div>
+          </div>
+        </div>
+
+        <!-- Student list -->
+        <div class="dash-section-label">My Assigned Students</div>
+        <div id="md-studentList" style="margin-top:12px;">
+          <div class="table-loading"><div class="spinner"></div>Loading…</div>
+        </div>
+      </div>
+
+      <!-- ── ADMIN DASHBOARD (shown for CCU/Evaluator/etc.) ─────────────────── -->
+      <div id="adminDashboard">
+
       <!-- ── STUDENTS ────────────────────────────────────────────────────────── -->
       <div class="dash-section-label">Students</div>
       <div class="dash-grid" id="dash-students">
@@ -1734,6 +1770,7 @@ td {
         </div>
       </div>
 
+      </div><!-- /adminDashboard -->
     </div><!-- /panel-home -->
 
         <!-- ── APPLICATIONS PANEL ── -->
@@ -3603,6 +3640,38 @@ function showDashboard() {
   };
   setTimeout(reapply, 0);
   setTimeout(reapply, 200); // extra safety for slow DOM
+
+  // Mentor-only: show restricted dashboard, hide admin sections
+  const isMentorOnly = (isLocMentor || isDomMentor) && !isCCU && !isEval && !isReviewer
+                     && !isIqAssessor && !isCenterHead && !isRefInterview && !isInterimApp;
+  document.getElementById('mentorDashboard').style.display = isMentorOnly ? '' : 'none';
+  document.getElementById('adminDashboard').style.display  = isMentorOnly ? 'none' : '';
+  const statsRow = document.getElementById('statsRow');
+  if (statsRow) statsRow.style.display = isMentorOnly ? 'none' : '';
+
+  // Mentor-only: restrict sidebar to only home, mentoring, appraisals (+ loans if applicable)
+  if (isMentorOnly) {
+    const mentorViews = ['home', 'mentoring', 'appraisals'];
+    if (isLoanViewer) mentorViews.push('loans');
+    syncControlPanel(mentorViews);
+    updateCPActiveItem('home');
+    _pendingVisibleViews = [...mentorViews];
+    const reapplyMentor = () => {
+      if (_pendingVisibleViews) {
+        syncControlPanel(_pendingVisibleViews);
+        updateCPActiveItem('home');
+        _pendingVisibleViews = null;
+      }
+    };
+    setTimeout(reapplyMentor, 0);
+    setTimeout(reapplyMentor, 200);
+
+    loadDashboard();
+    loadAppraisals();
+    if (isAdmin) loadAssignmentDropdowns();
+    if (isAdmin) loadCenterDropdowns();
+    return;
+  }
 
   loadDashboard();
   loadStats();
@@ -7545,6 +7614,18 @@ async function toggleFlag(flagName, enable) {
 
 async function loadDashboard() {
   document.getElementById('dashLastUpdated').textContent = 'Loading…';
+  const roles = currentUser?.roles || [];
+  const isMentorOnly = (roles.includes('LOCATION_MENTOR') || roles.includes('DOMAIN_MENTOR'))
+    && !roles.includes('CENTRAL_COMMITTEE_USER') && !roles.includes('EVALUATOR')
+    && !roles.includes('REVIEWER') && !roles.includes('IQ_ASSESSOR')
+    && !roles.includes('CENTER_HEAD') && !roles.includes('REFERENCE_INTERVIEWER')
+    && !roles.includes('INTERIM_APPROVER');
+
+  if (isMentorOnly) {
+    await loadMentorDashboard();
+    return;
+  }
+
   try {
     const res  = await apiFetch(`${API}/management/dashboard`);
     if (!res.ok) throw new Error('HTTP ' + res.status);
@@ -7598,6 +7679,97 @@ async function loadDashboard() {
 function set(id, val) {
   const el = document.getElementById(id);
   if (el) el.textContent = (val === null || val === undefined) ? '—' : val;
+}
+
+// ══ MENTOR DASHBOARD ═════════════════════════════════════════════════════════
+
+async function loadMentorDashboard() {
+  try {
+    const res = await apiFetch(`${API}/management/dashboard/my-students`);
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const d = await res.json();
+
+    // Summary cards
+    set('md-totalStudents',   d.totalStudents);
+    set('md-pendingMte',      d.pendingMteReviews);
+    set('md-pendingAppraisal',d.pendingAppraisals);
+    set('md-totalMtes',       d.totalMtes);
+
+    document.getElementById('dashLastUpdated').textContent =
+      'Last updated: ' + new Date().toLocaleTimeString('en-IN');
+
+    // Student list
+    const listEl = document.getElementById('md-studentList');
+    const students = d.students || [];
+    if (!students.length) {
+      listEl.innerHTML = '<p style="color:var(--text2);text-align:center;padding:24px 0;">No students assigned yet.</p>';
+      return;
+    }
+
+    listEl.innerHTML = `
+      <table style="width:100%;border-collapse:collapse;font-size:14px;">
+        <thead>
+          <tr style="background:var(--surface2);color:var(--text2);text-align:left;">
+            <th style="padding:10px 12px;font-weight:600;">Name</th>
+            <th style="padding:10px 12px;font-weight:600;">Email</th>
+            <th style="padding:10px 12px;font-weight:600;text-align:center;">Role</th>
+            <th style="padding:10px 12px;font-weight:600;text-align:center;">MTEs</th>
+            <th style="padding:10px 12px;font-weight:600;text-align:center;">Appraisal</th>
+            <th style="padding:10px 12px;font-weight:600;text-align:center;">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${students.map(s => `
+            <tr style="border-bottom:1px solid var(--border);">
+              <td style="padding:10px 12px;font-weight:500;">${escHtml(s.fullName || '—')}</td>
+              <td style="padding:10px 12px;color:var(--text2);font-size:13px;">${escHtml(s.email || '—')}</td>
+              <td style="padding:10px 12px;text-align:center;">
+                ${s.isLocStudent ? '<span style="background:#e3f2fd;color:#1565c0;padding:2px 8px;border-radius:12px;font-size:12px;font-weight:600;">LM</span>' : ''}
+                ${s.isDomStudent ? '<span style="background:#f3e5f5;color:#6a1b9a;padding:2px 8px;border-radius:12px;font-size:12px;font-weight:600;margin-left:4px;">DM</span>' : ''}
+              </td>
+              <td style="padding:10px 12px;text-align:center;">
+                ${s.mtePendingReview
+                  ? '<span style="background:#fff3e0;color:#e65100;padding:3px 10px;border-radius:12px;font-size:12px;font-weight:600;">⚠ Pending Review</span>'
+                  : `<span style="color:var(--text2);font-size:13px;">${s.totalMtes || 0} submitted</span>`}
+              </td>
+              <td style="padding:10px 12px;text-align:center;">
+                ${s.appraisalPending
+                  ? '<span style="background:#fce4ec;color:#b71c1c;padding:3px 10px;border-radius:12px;font-size:12px;font-weight:600;">⚠ Pending</span>'
+                  : `<span style="color:var(--text2);font-size:13px;">${s.totalAppraisals || 0} done</span>`}
+              </td>
+              <td style="padding:10px 12px;text-align:center;display:flex;gap:6px;justify-content:center;flex-wrap:wrap;">
+                ${s.latestMteId ? `<button class="btn-view" style="font-size:12px;padding:4px 10px;" onclick="openMteRecord(${s.latestMteId})">View MTE</button>` : ''}
+                ${s.latestAppraisalId ? `<button class="btn-view" style="font-size:12px;padding:4px 10px;background:var(--surface2);" onclick="openAppraisalRecord(${s.latestAppraisalId})">View Appraisal</button>` : ''}
+              </td>
+            </tr>
+          `).join('')}
+        </tbody>
+      </table>`;
+  } catch(e) {
+    document.getElementById('dashLastUpdated').textContent = 'Failed to load: ' + e.message;
+    document.getElementById('md-studentList').innerHTML =
+      `<p style="color:#e53e3e;padding:16px;">Error loading dashboard: ${e.message}</p>`;
+  }
+}
+
+function escHtml(str) {
+  return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+// Quick navigation helpers used by mentor dashboard action buttons
+function openMteRecord(id) {
+  switchView('mentoring');
+  setTimeout(() => {
+    const row = document.querySelector(`[data-mte-id="${id}"]`);
+    if (row) row.scrollIntoView({behavior:'smooth', block:'center'});
+  }, 400);
+}
+function openAppraisalRecord(id) {
+  switchView('appraisals');
+  setTimeout(() => {
+    const row = document.querySelector(`[data-appraisal-id="${id}"]`);
+    if (row) row.scrollIntoView({behavior:'smooth', block:'center'});
+  }, 400);
 }
 
 // ══ CONTROL PANEL ════════════════════════════════════════════════════════════

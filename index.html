@@ -2930,8 +2930,12 @@ td {
       <!-- Personal Tab -->
       <div class="modal-tab-panel active" id="tab-personal">
         <div class="detail-section">
-          <div class="detail-section-title">Personal Information</div>
+          <div class="detail-section-title" style="display:flex;align-items:center;justify-content:space-between;">
+            <span>Personal Information</span>
+            <button class="btn-view" id="btnEditDetails" style="display:none;text-transform:none;letter-spacing:0;" onclick="startEditDetails()">✏ Edit Details</button>
+          </div>
           <div class="detail-grid" id="dp-personal"></div>
+          <div id="dp-edit-form" style="display:none;"></div>
         </div>
         <div class="detail-section">
           <div class="detail-section-title">Declaration</div>
@@ -4144,6 +4148,82 @@ async function openApplication(id) {
   }
 }
 
+// ── CC: edit student details ───────────────────────────────────────────────────
+const EDIT_FIELDS = [
+  ['studentFullName', 'Full Name',          'text',  true ],
+  ['dateOfBirth',     'Date of Birth',      'date',  true ],
+  ['studentMobile',   'Mobile',             'tel',   true ],
+  ['altMobile',       'Alt Mobile',         'tel',   false],
+  ['altEmail',        'Alt Email',          'email', false],
+  ['studentAddress',  'Student Address',    'area',  true ],
+  ['parentAddress',   'Parent Address',     'area',  true ],
+  ['recentSchoolName','Recent School',      'text',  true ],
+  ['targetCollege',   'Target College',     'text',  true ],
+  ['nextYearCollege', 'Next Year College',  'text',  true ],
+  ['careerGoal',      'Career Goal',        'area',  false],
+];
+
+function startEditDetails() {
+  const app = window._currentAppData;
+  if (!app) return;
+  const inputStyle = 'width:100%;padding:9px 11px;background:var(--surface2);border:1.5px solid var(--border-light);border-radius:var(--radius);color:var(--text);font-size:14px;font-family:inherit;';
+  const fields = EDIT_FIELDS.map(([key, label, type, req]) => {
+    const val = app[key] == null ? '' : String(app[key]);
+    const input = type === 'area'
+      ? `<textarea id="ed-${key}" rows="2" style="${inputStyle}resize:vertical;">${esc(val)}</textarea>`
+      : `<input id="ed-${key}" type="${type}" value="${esc(val)}" style="${inputStyle}">`;
+    return `<label style="display:block;margin-bottom:14px;${type==='area'?'grid-column:1/-1;':''}">
+      <span style="display:block;font-size:12px;color:var(--text-muted);margin-bottom:5px;">${label}${req ? ' *' : ''}</span>${input}</label>`;
+  }).join('');
+  const box = document.getElementById('dp-edit-form');
+  box.innerHTML = `
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:0 18px;">${fields}</div>
+    <div style="font-size:12px;color:var(--text-muted);margin:2px 0 14px;">
+      Email (<b>${esc(app.email)}</b>) is the student's login ID and can't be changed here. Name and mobile are also updated on the student's login account.
+    </div>
+    <div style="display:flex;gap:10px;">
+      <button class="btn-view" id="btnSaveDetails" onclick="saveEditDetails()">Save Changes</button>
+      <button class="btn-save" style="padding:8px 18px;" onclick="cancelEditDetails()">Cancel</button>
+    </div>`;
+  box.style.display = '';
+  document.getElementById('dp-personal').style.display = 'none';
+  document.getElementById('btnEditDetails').style.display = 'none';
+}
+
+function cancelEditDetails() {
+  const box = document.getElementById('dp-edit-form');
+  if (box) { box.style.display = 'none'; box.innerHTML = ''; }
+  const grid = document.getElementById('dp-personal');
+  if (grid) grid.style.display = '';
+  const btn = document.getElementById('btnEditDetails');
+  if (btn) btn.style.display = (currentUser?.roles || []).includes('CENTRAL_COMMITTEE_USER') ? '' : 'none';
+}
+
+async function saveEditDetails() {
+  const app = window._currentAppData;
+  if (!app) return;
+  const body = {};
+  for (const [key, label, , req] of EDIT_FIELDS) {
+    const v = document.getElementById('ed-' + key).value.trim();
+    if (req && !v) { showToast(label + ' is required', 'error'); return; }
+    body[key] = v;
+  }
+  const btn = document.getElementById('btnSaveDetails');
+  btn.disabled = true; btn.textContent = 'Saving…';
+  try {
+    await apiFetchChecked(`${API}/management/applications/${app.id}/details`,
+      { method: 'PUT', body: JSON.stringify(body) });
+    // Reload the full record so every tab and the header reflect the change
+    const res = await apiFetch(`${API}/management/applications/${app.id}`);
+    populateModal(await res.json());
+    showToast('Student details updated');
+    if (typeof loadApplications === 'function') loadApplications();
+  } catch (err) {
+    showToast('Could not save: ' + err.message, 'error');
+    btn.disabled = false; btn.textContent = 'Save Changes';
+  }
+}
+
 function populateTransitionDropdown() {
   const roles    = currentUser.roles || [];
   const isCCU    = roles.includes('CENTRAL_COMMITTEE_USER');
@@ -4190,6 +4270,10 @@ function populateTransitionDropdown() {
 }
 
 function populateModal(app) {
+  window._currentAppData = app;
+  cancelEditDetails();
+  const _editBtn = document.getElementById('btnEditDetails');
+  if (_editBtn) _editBtn.style.display = (currentUser?.roles || []).includes('CENTRAL_COMMITTEE_USER') ? '' : 'none';
   // Header
   document.getElementById('modalStudentName').textContent = app.studentFullName || '—';
   document.getElementById('modalEmail').textContent = app.email + ' · ' + (app.studentMobile || '');

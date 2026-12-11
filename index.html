@@ -2570,208 +2570,7 @@ td {
     </div><!-- /portalFormWrap -->
 
 
-    <div id="portalMentoringForm" style="display:none;position:fixed;inset:0;background:var(--bg);z-index:200;overflow-y:auto;padding:24px 32px;">
-      <div style="display:flex;align-items:center;gap:14px;margin-bottom:24px;">
-        <button class="btn-back-portal" onclick="closeMentoringForm()">← Back to list</button>
-        <div>
-          <div class="page-heading" id="mfTitle" style="font-size:22px;">Mentoring Record</div>
-          <div style="font-size:13px;color:var(--muted);margin-top:2px;" id="mfSubtitle"></div>
-        </div>
-        <div style="margin-left:auto;display:flex;gap:8px;" id="mfReviewStamps"></div>
-      </div>
-
-      <!-- Basic Info -->
-      <div class="mf-section">
-        <div class="mf-section-header">Basic Info</div>
-        <div class="mf-section-body">
-          <div class="mf-grid mf-grid-3">
-            <div><div class="mf-label">Year of Study <span style="color:#e85252;">*</span></div><input class="mf-input" id="mf-yearOfStudy" placeholder="e.g. 2nd Yr"/></div>
-            <div><div class="mf-label">Submission Month <span style="color:#e85252;">*</span></div><input class="mf-input" id="mf-submissionMonth" placeholder="e.g. July"/></div>
-            <div><div class="mf-label">Submission Year</div><input class="mf-input" id="mf-submissionYear" placeholder="e.g. 2025"/></div>
-            <div><div class="mf-label">College</div><input class="mf-input" id="mf-college" placeholder="College name"/></div>
-            <div><div class="mf-label">Department</div><input class="mf-input" id="mf-department" placeholder="Department"/></div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Co and Extra Curricular -->
-      <div class="mf-section">
-        <div class="mf-section-header">Co and Extra Curricular Progress Plan</div>
-        <div class="mf-section-body">
-          <div class="mf-grid mf-grid-2">
-            <div><div class="mf-label">Co Curricular Activities</div><textarea class="mf-textarea" id="mf-coCurricular" placeholder="Describe co-curricular activities…"></textarea></div>
-            <div><div class="mf-label">Extra Curricular Activities</div><textarea class="mf-textarea" id="mf-extraCurricular" placeholder="Describe extra-curricular activities…"></textarea></div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Difficulties and Results -->
-      <div class="mf-section">
-        <div class="mf-section-header">Difficulties and Results</div>
-        <div class="mf-section-body">
-          <div class="mf-grid mf-grid-2">
-            <div><div class="mf-label">Difficulties</div><textarea class="mf-textarea" id="mf-difficulties" placeholder="Any difficulties faced…"></textarea></div>
-            <div><div class="mf-label">Results of the Exams</div><textarea class="mf-textarea" id="mf-examResults" placeholder="Exam results…"></textarea></div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Reading Books -->
-      <div class="mf-section">
-        <div class="mf-section-header">Reading Books</div>
-        <div class="mf-section-body">
-          <table class="mf-table" id="mf-booksTable">
-            <thead><tr>
-              <th>Book from Ladder</th><th>Book outside Ladder</th>
-              <th>Book Ladder Status</th><th>Review of the Book</th><th></th>
-            </tr></thead>
-            <tbody id="mf-booksBody"></tbody>
-          </table>
-          <button class="btn-mf-add" id="btn-addBook" onclick="mfAddBook()">+ Add Book Entry</button>
-        </div>
-      </div>
-
-      <!-- Exercise / Eat / Sleep -->
-      <div class="mf-section">
-        <div class="mf-section-header">Exercise, Eat and Sleep Habits</div>
-        <div class="mf-section-body">
-          <div class="mf-grid mf-grid-3">
-            <div><div class="mf-label">Sleep</div><input class="mf-input" id="mf-sleep" placeholder="e.g. 11pm to 6am"/></div>
-            <div><div class="mf-label">Exercise</div><input class="mf-input" id="mf-exercise" placeholder="e.g. 1 hr/day, body weight…"/></div>
-            <div><div class="mf-label">Eat</div><input class="mf-input" id="mf-eat" placeholder="e.g. Regular"/></div>
-          </div>
-        </div>
-      </div>
-
-      <!-- New Friends -->
-      <div class="mf-section">
-        <div class="mf-section-header">New Friends and Acquaintances</div>
-        <div class="mf-section-body">
-          <div class="mf-label">Give Details</div>
-          <textarea class="mf-textarea" id="mf-acquaintances" style="min-height:80px;" placeholder="Describe new people you met…"></textarea>
-        </div>
-      </div>
-
-      <!-- Essay -->
-      <div class="mf-section">
-        <div class="mf-section-header">Essay</div>
-        <div class="mf-section-body">
-          <div class="mf-label">Essay</div>
-          <textarea class="mf-textarea" id="mf-essay" style="min-height:100px;" placeholder="Write your essay for this month…"></textarea>
-        </div>
-      </div>
-
-      <!-- Action Plan -->
-      <div class="mf-section">
-        <div class="mf-section-header">Action Plan for Coming Months</div>
-        <div class="mf-section-body">
-          <div class="mf-label" style="margin-bottom:8px;">Action Plan</div>
-          <textarea class="mf-textarea" id="mf-actionPlan" style="min-height:80px;" placeholder="Describe your action plan…"></textarea>
-          <div class="mf-checkbox-row" style="margin-top:14px;" id="mf-completedWrap">
-            <input type="checkbox" id="mf-completed"/>
-            <label for="mf-completed">Completed by Student</label>
-          </div>
-        </div>
-      </div>
-
-      <!-- Academic Progress table -->
-      <div class="mf-section">
-        <div class="mf-section-header">Academic Progress / Vacation Plan</div>
-        <div class="mf-section-body">
-          <table class="mf-table" id="mf-academicTable">
-            <thead><tr>
-              <th>#</th><th>Subject or Activity</th><th>Self Assessment</th><th>Justification</th><th></th>
-            </tr></thead>
-            <tbody id="mf-academicBody"></tbody>
-          </table>
-          <button class="btn-mf-add" id="btn-addAcademic" onclick="mfAddAcademic()">+ Add Subject</button>
-        </div>
-      </div>
-
-      <!-- Financial Requirements table -->
-      <div class="mf-section">
-        <div class="mf-section-header">Financial Requirement for Next 3 Months</div>
-        <div class="mf-section-body">
-          <table class="mf-table" id="mf-financialTable">
-            <thead><tr>
-              <th>#</th><th>Month</th><th>Description</th><th>Amount (₹)</th><th></th>
-            </tr></thead>
-            <tbody id="mf-financialBody"></tbody>
-          </table>
-          <button class="btn-mf-add" id="btn-addFinancial" onclick="mfAddFinancial()">+ Add Entry</button>
-        </div>
-      </div>
-
-      <!-- Completed by Student indicator -->
-      <div class="mf-section" style="border:1.5px solid rgba(62,207,142,.3);background:rgba(62,207,142,.05);">
-        <div class="mf-section-body">
-          <div class="mf-checkbox-row">
-            <input type="checkbox" id="mf-completed" disabled/>
-            <label for="mf-completed" style="font-weight:600;font-size:14px;">✓ Completed by Student</label>
-          </div>
-        </div>
-      </div>
-
-      <!-- Location Mentor Review -->
-      <div class="mf-section" id="mf-locSection">
-        <div class="mf-section-header" style="color:#378add;">Review by Location Mentor</div>
-        <div class="mf-section-body">
-          <div class="mf-label" style="margin-bottom:8px;">Location Mentor Comment</div>
-          <textarea class="mf-textarea" id="mf-locComment" placeholder="Location mentor feedback…" style="min-height:72px;"></textarea>
-          <div class="mf-checkbox-row" style="margin-top:12px;">
-            <input type="checkbox" id="mf-locReviewed"/>
-            <label for="mf-locReviewed" style="font-weight:600;">✓ Reviewed by Location Mentor</label>
-          </div>
-        </div>
-      </div>
-
-      <!-- Domain Mentor Review -->
-      <div class="mf-section" id="mf-domSection">
-        <div class="mf-section-header" style="color:#3ecf8e;">Review by Domain Mentor</div>
-        <div class="mf-section-body">
-          <div class="mf-label" style="margin-bottom:8px;">Domain Mentor Comment</div>
-          <textarea class="mf-textarea" id="mf-domComment" placeholder="Domain mentor feedback…" style="min-height:72px;"></textarea>
-          <div class="mf-checkbox-row" style="margin-top:12px;">
-            <input type="checkbox" id="mf-domReviewed"/>
-            <label for="mf-domReviewed" style="font-weight:600;">✓ Reviewed by Domain Mentor</label>
-          </div>
-        </div>
-      </div>
-
-      <!-- Center Head Review -->
-      <div class="mf-section" id="mf-centerHeadSection" style="display:none;">
-        <div class="mf-section-header" style="color:#9b59b6;">Review by Center Head</div>
-        <div class="mf-section-body">
-          <div class="mf-label" style="margin-bottom:8px;">Center Head Comment</div>
-          <textarea class="mf-textarea" id="mf-centerHeadComment" placeholder="Center head comment…" style="min-height:72px;"></textarea>
-          <div class="mf-checkbox-row" style="margin-top:12px;">
-            <input type="checkbox" id="mf-centerHeadReviewed"/>
-            <label for="mf-centerHeadReviewed" style="font-weight:600;">✓ Reviewed by Center Head</label>
-          </div>
-        </div>
-      </div>
-
-      <!-- Central Team Review (CCU only) -->
-      <div class="mf-section" id="mf-centralSection" style="display:none;">
-        <div class="mf-section-header" style="color:#e67e22;">Review by Central Team</div>
-        <div class="mf-section-body">
-          <div class="mf-label" style="margin-bottom:8px;">Central Team Comment</div>
-          <textarea class="mf-textarea" id="mf-centralTeamComment" placeholder="Central team comment…" style="min-height:72px;"></textarea>
-          <div class="mf-checkbox-row" style="margin-top:12px;">
-            <input type="checkbox" id="mf-centralReviewed"/>
-            <label for="mf-centralReviewed" style="font-weight:600;">✓ Reviewed by Central Team</label>
-          </div>
-        </div>
-      </div>
-
-      <!-- Save bar -->
-      <div style="background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:16px 28px;display:flex;align-items:center;gap:16px;margin-top:24px;flex-wrap:wrap;">
-        <div id="mf-submitInfo" style="font-size:13px;color:var(--muted);flex:1;min-width:200px;"></div>
-        <div id="mf-saveMsg" style="font-size:13px;font-weight:600;color:var(--green);display:none;"></div>
-        <button class="btn-save" id="mf-btnSave" onclick="mfSave(false)">Save</button>
-      </div>
-
-    </div><!-- /portalMentoringForm -->
+    <!-- portalMentoringForm moved to top level (was inside dashboardView, hidden for students) --><!-- /portalMentoringForm -->
 
 </div><!-- /dashboardView -->
 
@@ -3313,6 +3112,209 @@ td {
   </div>
 </div>
 
+
+<div id="portalMentoringForm" style="display:none;position:fixed;inset:0;background:var(--bg);z-index:200;overflow-y:auto;padding:24px 32px;">
+      <div style="display:flex;align-items:center;gap:14px;margin-bottom:24px;">
+        <button class="btn-back-portal" onclick="closeMentoringForm()">← Back to list</button>
+        <div>
+          <div class="page-heading" id="mfTitle" style="font-size:22px;">Mentoring Record</div>
+          <div style="font-size:13px;color:var(--muted);margin-top:2px;" id="mfSubtitle"></div>
+        </div>
+        <div style="margin-left:auto;display:flex;gap:8px;" id="mfReviewStamps"></div>
+      </div>
+
+      <!-- Basic Info -->
+      <div class="mf-section">
+        <div class="mf-section-header">Basic Info</div>
+        <div class="mf-section-body">
+          <div class="mf-grid mf-grid-3">
+            <div><div class="mf-label">Year of Study <span style="color:#e85252;">*</span></div><input class="mf-input" id="mf-yearOfStudy" placeholder="e.g. 2nd Yr"/></div>
+            <div><div class="mf-label">Submission Month <span style="color:#e85252;">*</span></div><input class="mf-input" id="mf-submissionMonth" placeholder="e.g. July"/></div>
+            <div><div class="mf-label">Submission Year</div><input class="mf-input" id="mf-submissionYear" placeholder="e.g. 2025"/></div>
+            <div><div class="mf-label">College</div><input class="mf-input" id="mf-college" placeholder="College name"/></div>
+            <div><div class="mf-label">Department</div><input class="mf-input" id="mf-department" placeholder="Department"/></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Co and Extra Curricular -->
+      <div class="mf-section">
+        <div class="mf-section-header">Co and Extra Curricular Progress Plan</div>
+        <div class="mf-section-body">
+          <div class="mf-grid mf-grid-2">
+            <div><div class="mf-label">Co Curricular Activities</div><textarea class="mf-textarea" id="mf-coCurricular" placeholder="Describe co-curricular activities…"></textarea></div>
+            <div><div class="mf-label">Extra Curricular Activities</div><textarea class="mf-textarea" id="mf-extraCurricular" placeholder="Describe extra-curricular activities…"></textarea></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Difficulties and Results -->
+      <div class="mf-section">
+        <div class="mf-section-header">Difficulties and Results</div>
+        <div class="mf-section-body">
+          <div class="mf-grid mf-grid-2">
+            <div><div class="mf-label">Difficulties</div><textarea class="mf-textarea" id="mf-difficulties" placeholder="Any difficulties faced…"></textarea></div>
+            <div><div class="mf-label">Results of the Exams</div><textarea class="mf-textarea" id="mf-examResults" placeholder="Exam results…"></textarea></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Reading Books -->
+      <div class="mf-section">
+        <div class="mf-section-header">Reading Books</div>
+        <div class="mf-section-body">
+          <table class="mf-table" id="mf-booksTable">
+            <thead><tr>
+              <th>Book from Ladder</th><th>Book outside Ladder</th>
+              <th>Book Ladder Status</th><th>Review of the Book</th><th></th>
+            </tr></thead>
+            <tbody id="mf-booksBody"></tbody>
+          </table>
+          <button class="btn-mf-add" id="btn-addBook" onclick="mfAddBook()">+ Add Book Entry</button>
+        </div>
+      </div>
+
+      <!-- Exercise / Eat / Sleep -->
+      <div class="mf-section">
+        <div class="mf-section-header">Exercise, Eat and Sleep Habits</div>
+        <div class="mf-section-body">
+          <div class="mf-grid mf-grid-3">
+            <div><div class="mf-label">Sleep</div><input class="mf-input" id="mf-sleep" placeholder="e.g. 11pm to 6am"/></div>
+            <div><div class="mf-label">Exercise</div><input class="mf-input" id="mf-exercise" placeholder="e.g. 1 hr/day, body weight…"/></div>
+            <div><div class="mf-label">Eat</div><input class="mf-input" id="mf-eat" placeholder="e.g. Regular"/></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- New Friends -->
+      <div class="mf-section">
+        <div class="mf-section-header">New Friends and Acquaintances</div>
+        <div class="mf-section-body">
+          <div class="mf-label">Give Details</div>
+          <textarea class="mf-textarea" id="mf-acquaintances" style="min-height:80px;" placeholder="Describe new people you met…"></textarea>
+        </div>
+      </div>
+
+      <!-- Essay -->
+      <div class="mf-section">
+        <div class="mf-section-header">Essay</div>
+        <div class="mf-section-body">
+          <div class="mf-label">Essay</div>
+          <textarea class="mf-textarea" id="mf-essay" style="min-height:100px;" placeholder="Write your essay for this month…"></textarea>
+        </div>
+      </div>
+
+      <!-- Action Plan -->
+      <div class="mf-section">
+        <div class="mf-section-header">Action Plan for Coming Months</div>
+        <div class="mf-section-body">
+          <div class="mf-label" style="margin-bottom:8px;">Action Plan</div>
+          <textarea class="mf-textarea" id="mf-actionPlan" style="min-height:80px;" placeholder="Describe your action plan…"></textarea>
+          <div class="mf-checkbox-row" style="margin-top:14px;" id="mf-completedWrap">
+            <input type="checkbox" id="mf-completed"/>
+            <label for="mf-completed">Completed by Student</label>
+          </div>
+        </div>
+      </div>
+
+      <!-- Academic Progress table -->
+      <div class="mf-section">
+        <div class="mf-section-header">Academic Progress / Vacation Plan</div>
+        <div class="mf-section-body">
+          <table class="mf-table" id="mf-academicTable">
+            <thead><tr>
+              <th>#</th><th>Subject or Activity</th><th>Self Assessment</th><th>Justification</th><th></th>
+            </tr></thead>
+            <tbody id="mf-academicBody"></tbody>
+          </table>
+          <button class="btn-mf-add" id="btn-addAcademic" onclick="mfAddAcademic()">+ Add Subject</button>
+        </div>
+      </div>
+
+      <!-- Financial Requirements table -->
+      <div class="mf-section">
+        <div class="mf-section-header">Financial Requirement for Next 3 Months</div>
+        <div class="mf-section-body">
+          <table class="mf-table" id="mf-financialTable">
+            <thead><tr>
+              <th>#</th><th>Month</th><th>Description</th><th>Amount (₹)</th><th></th>
+            </tr></thead>
+            <tbody id="mf-financialBody"></tbody>
+          </table>
+          <button class="btn-mf-add" id="btn-addFinancial" onclick="mfAddFinancial()">+ Add Entry</button>
+        </div>
+      </div>
+
+      <!-- Completed by Student indicator -->
+      <div class="mf-section" style="border:1.5px solid rgba(62,207,142,.3);background:rgba(62,207,142,.05);">
+        <div class="mf-section-body">
+          <div class="mf-checkbox-row">
+            <input type="checkbox" id="mf-completed" disabled/>
+            <label for="mf-completed" style="font-weight:600;font-size:14px;">✓ Completed by Student</label>
+          </div>
+        </div>
+      </div>
+
+      <!-- Location Mentor Review -->
+      <div class="mf-section" id="mf-locSection">
+        <div class="mf-section-header" style="color:#378add;">Review by Location Mentor</div>
+        <div class="mf-section-body">
+          <div class="mf-label" style="margin-bottom:8px;">Location Mentor Comment</div>
+          <textarea class="mf-textarea" id="mf-locComment" placeholder="Location mentor feedback…" style="min-height:72px;"></textarea>
+          <div class="mf-checkbox-row" style="margin-top:12px;">
+            <input type="checkbox" id="mf-locReviewed"/>
+            <label for="mf-locReviewed" style="font-weight:600;">✓ Reviewed by Location Mentor</label>
+          </div>
+        </div>
+      </div>
+
+      <!-- Domain Mentor Review -->
+      <div class="mf-section" id="mf-domSection">
+        <div class="mf-section-header" style="color:#3ecf8e;">Review by Domain Mentor</div>
+        <div class="mf-section-body">
+          <div class="mf-label" style="margin-bottom:8px;">Domain Mentor Comment</div>
+          <textarea class="mf-textarea" id="mf-domComment" placeholder="Domain mentor feedback…" style="min-height:72px;"></textarea>
+          <div class="mf-checkbox-row" style="margin-top:12px;">
+            <input type="checkbox" id="mf-domReviewed"/>
+            <label for="mf-domReviewed" style="font-weight:600;">✓ Reviewed by Domain Mentor</label>
+          </div>
+        </div>
+      </div>
+
+      <!-- Center Head Review -->
+      <div class="mf-section" id="mf-centerHeadSection" style="display:none;">
+        <div class="mf-section-header" style="color:#9b59b6;">Review by Center Head</div>
+        <div class="mf-section-body">
+          <div class="mf-label" style="margin-bottom:8px;">Center Head Comment</div>
+          <textarea class="mf-textarea" id="mf-centerHeadComment" placeholder="Center head comment…" style="min-height:72px;"></textarea>
+          <div class="mf-checkbox-row" style="margin-top:12px;">
+            <input type="checkbox" id="mf-centerHeadReviewed"/>
+            <label for="mf-centerHeadReviewed" style="font-weight:600;">✓ Reviewed by Center Head</label>
+          </div>
+        </div>
+      </div>
+
+      <!-- Central Team Review (CCU only) -->
+      <div class="mf-section" id="mf-centralSection" style="display:none;">
+        <div class="mf-section-header" style="color:#e67e22;">Review by Central Team</div>
+        <div class="mf-section-body">
+          <div class="mf-label" style="margin-bottom:8px;">Central Team Comment</div>
+          <textarea class="mf-textarea" id="mf-centralTeamComment" placeholder="Central team comment…" style="min-height:72px;"></textarea>
+          <div class="mf-checkbox-row" style="margin-top:12px;">
+            <input type="checkbox" id="mf-centralReviewed"/>
+            <label for="mf-centralReviewed" style="font-weight:600;">✓ Reviewed by Central Team</label>
+          </div>
+        </div>
+      </div>
+
+      <!-- Save bar -->
+      <div style="background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:16px 28px;display:flex;align-items:center;gap:16px;margin-top:24px;flex-wrap:wrap;">
+        <div id="mf-submitInfo" style="font-size:13px;color:var(--muted);flex:1;min-width:200px;"></div>
+        <div id="mf-saveMsg" style="font-size:13px;font-weight:600;color:var(--green);display:none;"></div>
+        <button class="btn-save" id="mf-btnSave" onclick="mfSave(false)">Save</button>
+      </div>
+
+    </div>
 
 <script>
 // ── Theme toggle ──────────────────────────────────────────────────────────────
@@ -4782,10 +4784,16 @@ function showPortal() {
 }
 
 // ── Load appraisal cards ──────────────────────────────────────────────────────
+let _loadingPortalAppraisals = false;
 async function loadPortalAppraisals() {
+  if (_loadingPortalAppraisals) return;      // never run two loads at once
+  _loadingPortalAppraisals = true;
+  try { await _loadPortalAppraisalsInner(); } finally { _loadingPortalAppraisals = false; }
+}
+async function _loadPortalAppraisalsInner() {
   const cards = document.getElementById('portalCards');
   cards.innerHTML = '<div style="color:var(--muted);font-size:13px;padding:20px;">Loading…</div>';
-  closePortalForm();
+  closePortalForm(false);   // hide only — do NOT re-trigger a reload from here
 
   const roles     = currentUser.roles || [];
   const isStudent = roles.includes('STUDENT');
@@ -4968,12 +4976,15 @@ async function openPortalForm(appraisalId) {
   }
 }
 
-function closePortalForm() {
+// refresh=false: just hide the form (used by loadPortalAppraisals itself — refreshing
+// from there would call loadPortalAppraisals again and recurse forever).
+function closePortalForm(refresh = true) {
   const wrap = document.getElementById('portalFormWrap');
   if (wrap) wrap.style.display = 'none';
   pfCurrentAppraisal = null;
   pfRowCount = 0;
   _openedFromDashboard = false;
+  if (refresh === false) return;
 
   // Refresh the appropriate list
   const roles = currentUser?.roles || [];
